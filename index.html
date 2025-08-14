@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>90-Day Germany Job Readiness Tracker</title>
+    <style>
+        body {font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 0;}
+        header {background-color: #004b87; color: white; padding: 1rem; text-align: center;}
+        table {width: 100%; border-collapse: collapse; margin: 20px auto;}
+        th, td {border: 1px solid #ccc; padding: 10px; text-align: left;}
+        th {background-color: #004b87; color: white;}
+        tr:nth-child(even) {background-color: #f9f9f9;}
+        .completed {background-color: #c8e6c9;}
+        .hidden {display: none;}
+        .progress-container {width: 80%; margin: 20px auto;}
+        .progress-bar {height: 20px; background-color: #ccc; border-radius: 10px; overflow: hidden;}
+        .progress-fill {height: 100%; background-color: #4caf50; width: 0%; transition: width 0.3s;}
+        button {padding: 5px 10px; background-color: #004b87; color: white; border: none; cursor: pointer; border-radius: 5px;}
+        button:hover {background-color: #006bb3;}
+    </style>
+</head>
+<body>
+<header>
+    <h1>90-Day Germany Job Readiness Tracker</h1>
+    <p>Track your daily progress towards technical skills and German language learning</p>
+</header>
+<div class="progress-container">
+    <div class="progress-bar">
+        <div id="progress-fill" class="progress-fill"></div>
+    </div>
+    <p id="progress-text">0% Completed</p>
+</div>
+<table id="plan-table">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Skill & Topic</th>
+            <th>Learning Source</th>
+            <th>Practice</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody id="plan-body"></tbody>
+</table>
+<script>
+    const startDate = new Date('2025-08-15');
+    const plan = [
+        { skill: 'Azure Fundamentals & Data Factory Basics', src: 'https://learn.microsoft.com/en-us/training/paths/azure-data-factory/', practice: 'Create a simple pipeline in ADF' },
+        { skill: 'Azure Synapse Analytics Introduction', src: 'https://learn.microsoft.com/en-us/training/paths/intro-to-azure-synapse-analytics/', practice: 'Run basic SQL queries in Synapse' },
+        { skill: 'Python Basics for Data Engineering', src: 'https://www.learnpython.org/', practice: 'Write scripts for simple ETL tasks' },
+        { skill: 'PySpark Fundamentals', src: 'https://spark.apache.org/docs/latest/api/python/', practice: 'Transform datasets using PySpark DataFrames' },
+        { skill: 'Databricks & Delta Lake', src: 'https://learn.microsoft.com/en-us/azure/databricks/', practice: 'Load and query data in Databricks' },
+        { skill: 'Snowflake Basics', src: 'https://docs.snowflake.com/en/user-guide-getting-started', practice: 'Load sample data into Snowflake' },
+        { skill: 'Apache Airflow Introduction', src: 'https://airflow.apache.org/docs/', practice: 'Create and trigger a simple DAG' },
+        { skill: 'dbt Basics', src: 'https://docs.getdbt.com/docs/introduction', practice: 'Build a model and run transformations' },
+        { skill: 'Power BI Basics', src: 'https://learn.microsoft.com/en-us/power-bi/', practice: 'Create a dashboard with sample data' }
+    ];
+
+    // Repeat topics for 90 days rotation
+    const fullPlan = [];
+    for (let i = 0; i < 90; i++) {
+        const date = new Date(startDate);
+        date.setDate(startDate.getDate() + i);
+        const topic = plan[i % plan.length];
+        fullPlan.push({date: date.toDateString().slice(4, 10), ...topic});
+    }
+
+    const tbody = document.getElementById('plan-body');
+    fullPlan.forEach((day, index) => {
+        const tr = document.createElement('tr');
+        if (index > 0) tr.classList.add('hidden');
+        tr.innerHTML = `
+            <td>${day.date}</td>
+            <td>${day.skill}</td>
+            <td><a href="${day.src}" target="_blank">Source</a></td>
+            <td>${day.practice}</td>
+            <td><button onclick="markComplete(this)">Mark Complete</button></td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    function markComplete(btn) {
+        const row = btn.parentElement.parentElement;
+        row.classList.add('completed');
+        btn.disabled = true;
+        const nextRow = row.nextElementSibling;
+        if (nextRow && nextRow.classList.contains('hidden')) {
+            nextRow.classList.remove('hidden');
+        }
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const total = document.querySelectorAll('#plan-table tbody tr').length;
+        const completed = document.querySelectorAll('#plan-table tbody tr.completed').length;
+        const percent = Math.round((completed / total) * 100);
+        document.getElementById('progress-fill').style.width = percent + '%';
+        document.getElementById('progress-text').textContent = percent + '% Completed';
+    }
+</script>
+</body>
+</html>
